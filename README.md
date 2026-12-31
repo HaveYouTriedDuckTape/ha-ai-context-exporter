@@ -1,40 +1,91 @@
+<div align="center">
+
 # Home Assistant AI Context Exporter
 
-A Tampermonkey userscript that exports your Home Assistant setup—entities, devices, integrations, services, energy configuration, blueprints, and UI automations—into structured `.txt` files for Gemini Notebooks, NotebookLM, Claude, or ChatGPT. It runs directly in your active browser session without storing Long-Lived Access Tokens.
+**Export your Home Assistant setup—entities, devices, services, and UI automations—into structured text files for AI notebooks and chats.**
 
-## Prerequisites
+[![License](https://img.shields.io/github/license/HaveYouTriedDuckTape/ha-ai-context-exporter?style=flat-square&labelColor=27272a&color=334155)](./LICENSE.txt)
+[![Last Commit](https://img.shields.io/github/last-commit/HaveYouTriedDuckTape/ha-ai-context-exporter?style=flat-square&labelColor=27272a&color=2563eb)](https://github.com/HaveYouTriedDuckTape/ha-ai-context-exporter/commits/main)
+[![Issues](https://img.shields.io/github/issues/HaveYouTriedDuckTape/ha-ai-context-exporter?style=flat-square&labelColor=27272a&color=334155)](https://github.com/HaveYouTriedDuckTape/ha-ai-context-exporter/issues)
 
-- **Browser extension:** [Tampermonkey](https://www.tampermonkey.net/) (in Chrome/Edge, enable **Allow User Scripts** in the extension settings).
-- **Home Assistant account:** Signed in with an **Administrator** account (required by Home Assistant's registry, config, and error log APIs).
-- **Hosting path:** Home Assistant served at the domain root (`/`), not under a custom subpath.
+[Features](#features) · [Quick Start](#quick-start) · [Usage](#usage) · [Configuration](#configuration) · [Support](#support)
+
+</div>
+
+<br />
+
+```mermaid
+flowchart LR
+    A[Home Assistant Tab] --> B[REST & WebSocket APIs]
+    B --> C[Local Redaction & Formatter]
+    C --> D[Permanent AI Context .txt]
+    C --> E[Acute Diagnostics .txt]
+```
+
+<div align="center">
+  <sub>Runs locally inside your active Home Assistant session with zero external requests or stored Long-Lived Access Tokens.</sub>
+</div>
+
+<br />
+
+## Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Browser-Session Auth</strong><br />
+      Reuses your active Home Assistant login locally without storing Long-Lived Access Tokens.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Hierarchy-First Context</strong><br />
+      Groups entities by Floor and Area with device models, labels, categories, and valid options.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Services &amp; UI Logic</strong><br />
+      Exports <code>notify.*</code> targets, script fields, blueprints, and YAML for UI automations and scripts.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Privacy-Aware Redaction</strong><br />
+      Omits GPS coordinates and live states and redacts tokens, passwords, webhooks, and PIN codes.
+    </td>
+  </tr>
+</table>
+
+---
 
 ## Quick Start
 
-1. Open the raw userscript to trigger Tampermonkey's install prompt:  
-   [Install `ha-ai-context-exporter.user.js`](https://raw.githubusercontent.com/HaveYouTriedDuckTape/ha-ai-context-exporter/main/ha-ai-context-exporter.user.js)
-2. Open Home Assistant in your browser and wait for the UI to finish loading.
-3. Click the **Tampermonkey** extension icon and select **Full Export (.txt for AI Notebook)** to download `ha_context_full.txt`.
-
 > [!NOTE]
-> By default, the script matches `http://homeassistant.local/*`, `http://homeassistant.local:8123/*`, and `https://*.ui.nabu.casa/*`. If you access Home Assistant via another hostname or IP address, add a matching `@match` line to the userscript header and save:
+> Requires [Tampermonkey](https://www.tampermonkey.net/) (enable **Allow User Scripts** in Chrome/Edge extension settings), an active Home Assistant **Administrator** session, and Home Assistant hosted at the domain root (`/`).
+
+1. Open the raw userscript to trigger Tampermonkey's install prompt: [Install `ha-ai-context-exporter.user.js` →](https://raw.githubusercontent.com/HaveYouTriedDuckTape/ha-ai-context-exporter/main/ha-ai-context-exporter.user.js)
+2. Open Home Assistant in your browser and wait until the interface finishes loading.
+3. Click the **Tampermonkey** extension icon and choose **Full Export (.txt for AI Notebook)** to download `ha_context_full.txt`.
+
+By default, the script matches `http://homeassistant.local/*`, `http://homeassistant.local:8123/*`, and `https://*.ui.nabu.casa/*`. For another hostname or IP address, add a matching `@match` rule to the userscript header and save with <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>Cmd</kbd> + <kbd>S</kbd> on macOS):
 
 ```javascript
 // @match        [https://ha.example.com/](https://ha.example.com/)*
 ```
 
+---
+
 ## Usage
 
-Click the Tampermonkey icon on your Home Assistant tab to choose an export mode:
+Open the Tampermonkey menu on your Home Assistant tab to choose an export mode:
 
 | Menu Command | Output | Purpose |
 | :--- | :--- | :--- |
-| `Full Export (.txt for AI Notebook)` | `ha_context_full.txt` | Permanent knowledge base including system profile, energy config, entities, services, blueprints, and UI logic. |
-| `System, Entities & Services Only (.txt)` | `ha_context_base.txt` | Permanent base inventory without automation, script, or scene YAML. |
-| `Automations, Scripts & Scenes Only (.txt)` | `ha_context_logic.txt` | Standalone export of existing automations, scripts, and scenes. |
-| `Acute Diagnostics (.txt with Logs)` | `ha_diagnostics.txt` | Snapshot of open repairs, failed integrations, `unavailable`/`unknown` entities, and recent `ERROR`/`WARNING` logs for ad-hoc chat debugging. |
-| `Copy Full Export to Clipboard` | Clipboard | Copies the full export directly for pasting. |
+| `Full Export (.txt for AI Notebook)` | `ha_context_full.txt` | Permanent knowledge base with system profile, energy config, entities, services, blueprints, and UI logic. |
+| `System, Entities & Services Only (.txt)` | `ha_context_base.txt` | Lighter permanent base inventory without automation, script, or scene YAML. |
+| `Automations, Scripts & Scenes Only (.txt)` | `ha_context_logic.txt` | Standalone export of existing UI-managed automations, scripts, and scenes. |
+| `Acute Diagnostics (.txt with Logs)` | `ha_diagnostics.txt` | Point-in-time snapshot of open repairs, failed integrations, `unavailable`/`unknown` entities, and recent `ERROR`/`WARNING` logs. |
+| `Copy Full Export to Clipboard` | Clipboard | Copies the full export directly for pasting into chats or notebook text sources. |
 
-Example entity excerpt from an export:
+<details>
+<summary><strong>Show sample export output</strong></summary>
 
 ```markdown
 ### Floor: Ground Floor
@@ -42,14 +93,18 @@ Example entity excerpt from an export:
 #### Living Room [Labels: Heating]
 - `climate.living_room`: Radiator Thermostat [Int: mqtt | Device: Aqara E1 | HVAC: off, heat | Presets: none, boost, eco]
 - `light.living_room_ceiling`: Ceiling Lamp [Int: hue | Light: color_temp, xy]
+
+### Custom Script Calls & Parameters (`script.*`)
+- `script.announce_tts` (TTS Announcement) -> fields: message*, target_speaker
 ```
+
+</details>
+
+---
 
 ## Configuration
 
-<details>
-<summary>Show script configuration options</summary>
-
-Edit the `CONFIG` object at the top of `ha-ai-context-exporter.user.js` to adjust export behavior:
+Edit the `CONFIG` object at the top of `ha-ai-context-exporter.user.js` to adjust filters and limits:
 
 | Option | Default | Description |
 | :--- | :--- | :--- |
@@ -58,24 +113,36 @@ Edit the `CONFIG` object at the top of `ha-ai-context-exporter.user.js` to adjus
 | `maxListItems` | `15` | Caps long list attributes (`options`, `source_list`, etc.). |
 | `maxDisabledEntities` | `250` | Maximum number of disabled entities listed at the end of the entity section. |
 | `maxErrorLogLines` | `140` | Maximum trailing `ERROR`/`CRITICAL`/`WARNING` log lines in `ha_diagnostics.txt`. |
+
+<details>
+<summary><strong>Show advanced options, exported scope, privacy &amp; limitations</strong></summary>
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `skipServiceDomains` | `notify`, `script`, `homeassistant`, `persistent_notification`, `system_log`, `logger`, `frontend`, `recorder`, `backup`, `cloud`, `hassio` | Domains omitted from the compact general services list (`notify` and `script` have dedicated sections). |
 | `requestTimeoutMs` | `30000` | Timeout in milliseconds per HTTP API request. |
 | `fetchConcurrency` | `5` | Maximum parallel requests when fetching automation, script, and scene configs. |
 
-</details>
-
-<details>
-<summary>Show exported data, privacy details, and limitations</summary>
-
 - **Exported sections:** System profile (HA version, locale, unit system, Supervisor/host info and add-ons if available, custom components, UI config entries, additional YAML-loaded components, dashboards, frontend resources), Energy Dashboard mapping, active entities grouped by Floor and Area (plus disabled entities summary), services (`notify.*`, custom `script.*` fields, nested service sections, and `response_variable` indicators), blueprints, and UI-managed automations, scripts, and scenes.
-- **Local processing and redaction:** Runs locally in your browser without external requests. Permanent exports omit GPS coordinates and live sensor states, and automatically replace common secret patterns (`password`, `token`, `secret`, `api_key`, `webhook_id`, `Bearer`/`Basic` headers, URL credentials, sensitive query parameters, and `code` fields inside `alarm_control_panel.*`/`lock.*` actions) with `[REDACTED]`. Review the output before uploading, as integration titles or custom notification messages may still contain personal data.
+- **Redaction scope:** Replaces common secret patterns (`password`, `token`, `secret`, `api_key`, `webhook_id`, `Bearer`/`Basic` headers, URL credentials, sensitive query parameters, and `code` fields inside `alarm_control_panel.*`/`lock.*` actions) with `[REDACTED]`. Review exported files before uploading, as integration titles or custom notification texts may still contain personal data.
 - **Known limitations:** Automations, scripts, and scenes defined manually in YAML/packages are listed with their `entity_id`, but their source code is not exposed by Home Assistant's browser config API. Internal options of UI helpers are not exposed by `config_entries/get`.
 
 </details>
 
+---
+
 ## Support
 
-If this project saves you time or helps your workflow, you can leave a small tip on [Ko-fi](https://ko-fi.com/haveyoutriedducktape). Thank you!
+If this project saves you time or improves your workflow, you can leave a small tip as a thank-you:
 
-## License
+[![Support on Ko-fi](https://img.shields.io/badge/Support_on_Ko--fi-27272a?style=flat-square&logo=kofi&logoColor=ffffff)](https://ko-fi.com/haveyoutriedducktape)
 
-[TODO: Add license name and a `LICENSE` file in the repository root (the userscript header currently specifies MIT).]
+<br />
+
+<div align="center">
+  <sub>
+    Licensed under the <a href="./LICENSE.txt">MIT License</a> ·
+    <a href="https://ko-fi.com/haveyoutriedducktape">Support on Ko-fi</a> ·
+    <a href="#top">↑ Back to top</a>
+  </sub>
+</div>
