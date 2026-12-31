@@ -95,3 +95,11 @@ All processing happens **100% locally in your browser**—the script never sends
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+---
+
+## Support
+
+If this project saved you time, optional support is appreciated:
+
+[![Ko-fi](https://img.shields.io/badge/Support_on_Ko--fi-F16061?style=flat-square&logo=kofi&logoColor=ffffff)](https://ko-fi.com/haveyoutriedducktape)
